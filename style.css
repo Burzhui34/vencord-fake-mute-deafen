@@ -1,0 +1,33 @@
+/* Keep the account panel from cramping once an extra button is added. */
+[class*="withTagAsButton"] {
+    min-width: 88px;
+}
+
+.vc-fvs-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: currentcolor;
+}
+
+.vc-fvs-icon-active {
+    color: var(--status-danger);
+}
+
+/* Strike-through drawn in CSS so the reused Vencord icon stays untouched. */
+.vc-fvs-icon-active::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -1px;
+    width: 22px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--status-danger);
+    box-shadow: 0 -1px 0 0 var(--background-secondary-alt);
+    transform: rotate(-45deg);
+    transform-origin: center;
+}
