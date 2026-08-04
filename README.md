@@ -1,52 +1,46 @@
-# Fake Mute / Fake Deafen for Vencord
+<div align="center">
 
-**English** · [Русский](README.ru.md)
+<h1>🎙️ Fake Mute / Fake Deafen</h1>
 
-A Vencord userplugin that makes you appear muted and/or deafened to everyone
-else in a Discord voice channel while you can still speak and hear normally.
+<p>
+  A Vencord plugin that shows you as <b>muted</b> in a Discord voice channel while you keep talking and listening
+  <br>
+    <b>🇬🇧 English</b>
+    ·
+    <a href="README.ru.md">🇷🇺 Русский</a>
+</p>
 
-It works by intercepting the outgoing gateway `VOICE_STATE_UPDATE` (opcode 4)
-and rewriting the `self_mute` / `self_deaf` flags, so your real microphone and
-audio output are never touched — only what the server (and therefore everyone
-else) is told about them.
+</div>
+<br>
 
-## Usage
+## ✨ Features
 
-- Click the extra button next to the mute/deafen buttons in the account panel, or
-- press the keybind (default `Ctrl+Shift+K`, configurable in the plugin settings).
+- 🎭 Fake mute and fake deafen — separately or together
+- 🔊 Your real mic and audio are never touched, only what others see changes
+- 🖱️ A button right next to the stock mute and deafen buttons
+- ⌨️ Keyboard shortcut (`Ctrl+Shift+K` by default)
+- 🚀 One-command install on Windows, macOS and Linux
+- 🔌 Survives Discord reconnects — the state cannot silently fall off
 
-The icon turns red and gets a strike-through while the fake state is active.
+&nbsp;
 
-### Settings
+## ⚙️ How it works
 
-| Setting | Default | Meaning |
-|---|---|---|
-| Fake Mute | on | Report yourself as muted |
-| Fake Deafen | on | Report yourself as deafened (implies muted, as in the real client) |
-| Show button | on | Show the toggle in the account panel (needs a restart) |
-| Enable keybind | on | Enable the keyboard shortcut |
-| Keybind | `Ctrl+Shift+K` | The shortcut. **Avoid `Ctrl+Shift+M` and `Ctrl+Shift+D`** — Discord handles those natively before the page sees them, so binding one would toggle this plugin *and* flip your real mic in a single press. |
-| Show toasts | on | Toast on every toggle |
-| Reset on stop | on | Push your real voice state back out when the plugin is disabled |
+The plugin intercepts the outgoing `VOICE_STATE_UPDATE` gateway packet (opcode 4) and rewrites the `self_mute` / `self_deaf` flags in it.
 
-## Installing
+Your microphone and audio output are never touched — only what the server is told about them, and therefore what everyone else sees. You keep talking and hearing while a muted icon sits next to your name for everyone.
 
-Vencord userplugins are **compile-time**: there is no drop-in plugin file and no
-plugin store. You must build Vencord from source. This is the same on Windows,
-macOS and Linux.
+Faking at the gateway level does not depend on the client's internals: Discord can reshape its minified code however it likes and the mechanism keeps working.
 
-### Prerequisites
+&nbsp;
 
-- [Git](https://git-scm.com/downloads)
-- [Node.js](https://nodejs.org/) 22 or newer
-- [pnpm](https://pnpm.io/installation) — `npm i -g pnpm` (do not use npm or yarn to build)
+## ⚡️ Quick start
 
-### Option A: install script (recommended)
+Vencord plugins are compiled together with Vencord itself — there is no drop-in plugin file. The script does everything: fetches Vencord, adds the plugin, builds it.
 
-The scripts clone Vencord if you do not have it, copy the plugin in, install
-dependencies, build, and write the `dist/package.json` that Vesktop needs.
+You need [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/installation).
 
-**Linux / macOS**
+### Linux / macOS
 
 ```sh
 git clone https://github.com/Burzhui34/vencord-fake-mute-deafen
@@ -54,7 +48,7 @@ cd vencord-fake-mute-deafen
 ./install.sh
 ```
 
-**Windows** (PowerShell)
+### Windows (PowerShell)
 
 ```powershell
 git clone https://github.com/Burzhui34/vencord-fake-mute-deafen
@@ -62,8 +56,11 @@ cd vencord-fake-mute-deafen
 .\install.ps1
 ```
 
-By default Vencord is placed in `~/Vencord` (`%USERPROFILE%\Vencord` on Windows).
-To use an existing checkout, or a different location, pass it as an argument:
+> [!TIP]
+> If PowerShell refuses to run the script, Windows is blocking unsigned scripts.
+> Allow them for this session: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+
+Vencord goes to `~/Vencord` by default (`%USERPROFILE%\Vencord` on Windows). If you already have it, or want it elsewhere, pass the path as an argument:
 
 ```sh
 ./install.sh ~/dev/Vencord
@@ -72,76 +69,83 @@ To use an existing checkout, or a different location, pass it as an argument:
 .\install.ps1 -VencordDir "$env:USERPROFILE\dev\Vencord"
 ```
 
-The script checks for git/node/pnpm and the Node version up front, and stops with
-an explanation rather than half-installing. It prints the exact next steps when
-it finishes.
+&nbsp;
 
-> If PowerShell refuses to run the script, Windows is blocking unsigned scripts.
-> Either allow it for this one session:
-> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
-> or run it directly: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
+## 🔗 Pointing your client at the build
 
-### Option B: manual
+- **Vesktop** — Settings → Developer Options → Vencord Location → *Change* → select the `dist` folder inside Vencord → fully restart Vesktop
+- **Stock Discord** — run `pnpm inject` in the Vencord folder
+
+Then enable **FakeVoiceState** in Vencord → Plugins and restart the client once more: the button is injected at startup.
+
+&nbsp;
+
+## 🎛️ Usage
+
+Click the button next to the mute and deafen buttons, or press the keybind. While the fake state is active the icon turns red and gets a strike-through.
+
+### Settings
+
+| Setting | Default | What it does |
+|---|---|---|
+| 🎤 Fake Mute | on | Report yourself as muted |
+| 🎧 Fake Deafen | on | Report yourself as deafened (implies muted, as in the real client) |
+| 🖱️ Show button | on | Button in the account panel (needs a restart) |
+| ⌨️ Enable keybind | on | Enable the keyboard shortcut |
+| 🔑 Keybind | `Ctrl+Shift+K` | The shortcut |
+| 💬 Show toasts | on | Toast on every toggle |
+| ↩️ Reset on stop | on | Restore your real state when the plugin is disabled |
+
+> [!WARNING]
+> Do not bind `Ctrl+Shift+M` or `Ctrl+Shift+D` — those are Discord's own shortcuts.
+> It handles them natively before the event reaches the page, so they cannot be intercepted.
+> A single press would toggle the plugin **and** flip your real microphone.
+
+&nbsp;
+
+## 🔄 Updating
+
+Re-running the script does the whole update:
+
+```sh
+git pull && ./install.sh
+```
+
+<details>
+<summary>Installing and updating manually</summary>
 
 ```sh
 git clone https://github.com/Vendicated/Vencord
 cd Vencord
 pnpm install --frozen-lockfile
 
-# add this plugin
+# add the plugin
 git clone https://github.com/Burzhui34/vencord-fake-mute-deafen src/userplugins/fakeVoiceState
 
 pnpm build
-```
-
-Then create the file Vesktop requires (see the note below); `pnpm build` does not
-write it:
-
-```sh
 echo '{}' > dist/package.json
 ```
 
-### Pointing your client at the build
+To update, `git pull` in both folders, then `pnpm install --frozen-lockfile`, `pnpm build` and `echo '{}' > dist/package.json` again.
 
-- **Vesktop** — Settings → Vencord Location (under Developer Options) → *Change* →
-  select the `dist` folder inside your Vencord clone → fully restart Vesktop.
-- **Stock Discord desktop app** — run `pnpm inject` and follow the installer.
+</details>
 
-Finally enable *FakeVoiceState* in Vencord → Plugins and restart the client once
-(the account-panel button is injected at startup).
+> [!IMPORTANT]
+> Vesktop only accepts a Vencord folder if it contains `package.json` **and** all four `vencordDesktop*` files.
+> `pnpm build` does **not** create `package.json` — without it Vesktop replaces the whole `dist` with a stock download and the plugin silently disappears.
+> The install scripts create that file for you.
 
-### Rebuilding after an update
+&nbsp;
 
-Re-running the install script does the whole update:
+## ⚠️ Things to know
 
-```sh
-git pull && ./install.sh
-```
+> [!CAUTION]
+> Faking a deafened state is widely read as deceiving the people you are talking to, and some servers ban for it. Your call.
 
-Or manually, from the Vencord folder:
+Discord can change its internal module shapes at any time. The account-panel button is injected via a patch against minified code and may stop appearing after an update — the keybind will keep working.
 
-```sh
-git pull
-pnpm install --frozen-lockfile
-pnpm build
-echo '{}' > dist/package.json
-```
+&nbsp;
 
-Restart the client afterwards.
+## 📄 License
 
-> **Vesktop gotcha:** Vesktop only accepts a custom Vencord folder if it contains
-> `package.json` *and* all four `vencordDesktop*` files. `pnpm build` does **not**
-> create `package.json`, so if it is missing Vesktop treats the folder as invalid
-> and replaces the whole `dist` with a stock download — your plugin silently
-> disappears. The install scripts handle this for you.
-
-## Caveats
-
-- Faking a deafened state is widely read as deceiving the people you are talking
-  to, and some servers ban for it. Your call.
-- Discord can change its internal module shapes at any time; if the button ever
-  stops appearing after a Discord update, the keybind still works.
-
-## License
-
-GPL-3.0-or-later, matching Vencord.
+GPL-3.0-or-later, same as [Vencord](https://github.com/Vendicated/Vencord) itself.
