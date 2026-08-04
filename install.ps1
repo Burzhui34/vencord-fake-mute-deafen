@@ -55,11 +55,12 @@ if ($PluginSrc -ne $target) {
     Info "Copying plugin into src\userplugins\$PluginName"
     if (Test-Path $target) { Remove-Item $target -Recurse -Force }
     New-Item -ItemType Directory -Path $target -Force | Out-Null
-    # Copy sources only; skip any local build/VCS noise.
-    foreach ($f in @("index.tsx", "settings.ts", "style.css", "README.md")) {
-        $p = Join-Path $PluginSrc $f
-        if (Test-Path $p) { Copy-Item $p $target }
-    }
+    # Copy every file except the installers and VCS/build noise. Listing names
+    # explicitly here would silently drop anything added later.
+    $skip = @("install.sh", "install.ps1")
+    Get-ChildItem -Path $PluginSrc -File |
+        Where-Object { $skip -notcontains $_.Name } |
+        ForEach-Object { Copy-Item $_.FullName $target }
 }
 
 Info "Building Vencord"

@@ -41,7 +41,47 @@ macOS and Linux.
 - [Node.js](https://nodejs.org/) 22 or newer
 - [pnpm](https://pnpm.io/installation) — `npm i -g pnpm` (do not use npm or yarn to build)
 
-### Steps
+### Option A: install script (recommended)
+
+The scripts clone Vencord if you do not have it, copy the plugin in, install
+dependencies, build, and write the `dist/package.json` that Vesktop needs.
+
+**Linux / macOS**
+
+```sh
+git clone https://github.com/Burzhui34/vencord-fake-mute-deafen
+cd vencord-fake-mute-deafen
+./install.sh
+```
+
+**Windows** (PowerShell)
+
+```powershell
+git clone https://github.com/Burzhui34/vencord-fake-mute-deafen
+cd vencord-fake-mute-deafen
+.\install.ps1
+```
+
+By default Vencord is placed in `~/Vencord` (`%USERPROFILE%\Vencord` on Windows).
+To use an existing checkout, or a different location, pass it as an argument:
+
+```sh
+./install.sh ~/dev/Vencord
+```
+```powershell
+.\install.ps1 -VencordDir "$env:USERPROFILE\dev\Vencord"
+```
+
+The script checks for git/node/pnpm and the Node version up front, and stops with
+an explanation rather than half-installing. It prints the exact next steps when
+it finishes.
+
+> If PowerShell refuses to run the script, Windows is blocking unsigned scripts.
+> Either allow it for this one session:
+> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+> or run it directly: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
+
+### Option B: manual
 
 ```sh
 git clone https://github.com/Vendicated/Vencord
@@ -54,7 +94,14 @@ git clone https://github.com/Burzhui34/vencord-fake-mute-deafen src/userplugins/
 pnpm build
 ```
 
-Then point your client at the build:
+Then create the file Vesktop requires (see the note below); `pnpm build` does not
+write it:
+
+```sh
+echo '{}' > dist/package.json
+```
+
+### Pointing your client at the build
 
 - **Vesktop** — Settings → Vencord Location (under Developer Options) → *Change* →
   select the `dist` folder inside your Vencord clone → fully restart Vesktop.
@@ -65,18 +112,28 @@ Finally enable *FakeVoiceState* in Vencord → Plugins and restart the client on
 
 ### Rebuilding after an update
 
+Re-running the install script does the whole update:
+
+```sh
+git pull && ./install.sh
+```
+
+Or manually, from the Vencord folder:
+
 ```sh
 git pull
 pnpm install --frozen-lockfile
 pnpm build
+echo '{}' > dist/package.json
 ```
 
 Restart the client afterwards.
 
 > **Vesktop gotcha:** Vesktop only accepts a custom Vencord folder if it contains
 > `package.json` *and* all four `vencordDesktop*` files. `pnpm build` does **not**
-> create `package.json`, so if it is missing Vesktop treats the folder as invalid.
-> The `install.sh` / `install.ps1` scripts in this repo handle that for you.
+> create `package.json`, so if it is missing Vesktop treats the folder as invalid
+> and replaces the whole `dist` with a stock download — your plugin silently
+> disappears. The install scripts handle this for you.
 
 ## Caveats
 

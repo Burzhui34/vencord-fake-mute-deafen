@@ -45,7 +45,49 @@
 - [pnpm](https://pnpm.io/installation) — `npm i -g pnpm` (собирать через npm или
   yarn нельзя)
 
-### Шаги
+### Вариант А: скрипт установки (рекомендуется)
+
+Скрипты сами склонируют Vencord, если его ещё нет, скопируют плагин, поставят
+зависимости, соберут проект и создадут файл `dist/package.json`, который нужен
+Vesktop.
+
+**Linux / macOS**
+
+```sh
+git clone https://github.com/Burzhui34/vencord-fake-mute-deafen
+cd vencord-fake-mute-deafen
+./install.sh
+```
+
+**Windows** (PowerShell)
+
+```powershell
+git clone https://github.com/Burzhui34/vencord-fake-mute-deafen
+cd vencord-fake-mute-deafen
+.\install.ps1
+```
+
+По умолчанию Vencord ставится в `~/Vencord` (на Windows —
+`%USERPROFILE%\Vencord`). Если Vencord у вас уже есть или нужна другая папка,
+передайте путь аргументом:
+
+```sh
+./install.sh ~/dev/Vencord
+```
+```powershell
+.\install.ps1 -VencordDir "$env:USERPROFILE\dev\Vencord"
+```
+
+Перед работой скрипт проверяет наличие git, node и pnpm, а также версию Node, и
+при нехватке чего-либо останавливается с понятным сообщением, а не оставляет
+установку на середине. В конце он печатает точные дальнейшие шаги.
+
+> Если PowerShell отказывается запускать скрипт — Windows блокирует неподписанные
+> скрипты. Либо разрешите их только для текущего сеанса:
+> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+> либо запустите напрямую: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
+
+### Вариант Б: вручную
 
 ```sh
 git clone https://github.com/Vendicated/Vencord
@@ -58,7 +100,14 @@ git clone https://github.com/Burzhui34/vencord-fake-mute-deafen src/userplugins/
 pnpm build
 ```
 
-Дальше нужно указать клиенту на собранную папку:
+Затем создайте файл, который требуется Vesktop, — команда `pnpm build` его не
+создаёт:
+
+```sh
+echo '{}' > dist/package.json
+```
+
+### Как указать клиенту на сборку
 
 - **Vesktop** — Settings → Vencord Location (в разделе Developer Options) →
   *Change* → выбрать папку `dist` внутри клона Vencord → полностью перезапустить
@@ -70,10 +119,19 @@ pnpm build
 
 ### Пересборка после обновления
 
+Повторный запуск скрипта выполняет всё обновление целиком:
+
+```sh
+git pull && ./install.sh
+```
+
+Либо вручную, из папки Vencord:
+
 ```sh
 git pull
 pnpm install --frozen-lockfile
 pnpm build
+echo '{}' > dist/package.json
 ```
 
 Затем перезапустите клиент.
@@ -81,9 +139,9 @@ pnpm build
 > **Особенность Vesktop.** Vesktop считает папку с Vencord пригодной, только если
 > в ней есть `package.json` **и** все четыре файла `vencordDesktop*`. Команда
 > `pnpm build` файл `package.json` **не создаёт**, поэтому без него Vesktop
-> сочтёт папку негодной и заменит её содержимое обычной загруженной сборкой —
-> плагин при этом пропадёт. Скрипты `install.sh` и `install.ps1` в этом
-> репозитории создают этот файл за вас.
+> сочтёт папку негодной и заменит всё содержимое `dist` обычной загруженной
+> сборкой — плагин при этом молча пропадёт. Скрипты установки создают этот файл
+> за вас.
 
 ## О чём стоит знать
 

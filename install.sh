@@ -39,9 +39,14 @@ if [ "$PLUGIN_SRC" != "$TARGET" ]; then
     mkdir -p "$(dirname "$TARGET")"
     rm -rf "$TARGET"
     mkdir -p "$TARGET"
-    # Copy sources only; skip any local build/VCS noise.
-    for f in index.tsx settings.ts style.css README.md; do
-        [ -f "$PLUGIN_SRC/$f" ] && cp "$PLUGIN_SRC/$f" "$TARGET/"
+    # Copy every tracked file except the installers and VCS/build noise. Listing
+    # names explicitly here would silently drop anything added later.
+    for path in "$PLUGIN_SRC"/*; do
+        name="$(basename "$path")"
+        case "$name" in
+            install.sh|install.ps1|.git|node_modules) continue ;;
+        esac
+        [ -f "$path" ] && cp "$path" "$TARGET/"
     done
 fi
 
