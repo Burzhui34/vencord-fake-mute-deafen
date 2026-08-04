@@ -1,5 +1,7 @@
 # Fake Mute / Fake Deafen for Vencord
 
+**English** · [Русский](README.ru.md)
+
 A Vencord userplugin that makes you appear muted and/or deafened to everyone
 else in a Discord voice channel while you can still speak and hear normally.
 
