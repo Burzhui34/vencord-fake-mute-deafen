@@ -30,7 +30,7 @@ The plugin intercepts the outgoing `VOICE_STATE_UPDATE` gateway packet (opcode 4
 
 Your microphone and audio output are never touched — only what the server is told about them, and therefore what everyone else sees. You keep talking and hearing while a muted icon sits next to your name for everyone.
 
-Faking at the gateway level does not depend on the client's internals: Discord can reshape its minified code however it likes and the mechanism keeps working.
+Faking at the gateway level is more durable than patching the client's mute functions, which is what most plugins of this kind do: the packet format is part of Discord's API and changes rarely, while the client's internals are reshuffled on every build.
 
 &nbsp;
 
@@ -105,10 +105,17 @@ Click the button next to the mute and deafen buttons, or press the keybind. Whil
 
 ## 🔄 Updating
 
-Re-running the script does the whole update:
+To update the plugin, pull it and re-run the script from the plugin folder:
 
 ```sh
 git pull && ./install.sh
+```
+
+To update Vencord itself as well, pull it separately first — the script does not
+touch an existing Vencord checkout:
+
+```sh
+git -C ~/Vencord pull
 ```
 
 <details>
@@ -126,7 +133,16 @@ pnpm build
 echo '{}' > dist/package.json
 ```
 
-To update, `git pull` in both folders, then `pnpm install --frozen-lockfile`, `pnpm build` and `echo '{}' > dist/package.json` again.
+To update, pull both repositories — Vencord in its own folder and the plugin in
+`src/userplugins/fakeVoiceState` — then rebuild:
+
+```sh
+git pull
+git -C src/userplugins/fakeVoiceState pull
+pnpm install --frozen-lockfile
+pnpm build
+echo '{}' > dist/package.json
+```
 
 </details>
 
